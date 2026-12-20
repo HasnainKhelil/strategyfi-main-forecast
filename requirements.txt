@@ -1,6 +1,6 @@
 numpy
 pandas
-torch>=2.0.0
+torch>=2.15.0
 
 einops==0.8.1
 huggingface_hub==0.33.1
