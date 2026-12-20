@@ -37,7 +37,17 @@ def records(df, intraday=False):
 
 def candles_for_timeframe(symbol, timeframe):
     spec = TIMEFRAMES[timeframe]
-    df = history(symbol) if timeframe == '1D' else history(symbol, months=spec['months'])
+    source = 'https://dps.psx.com.pk/historical'
+    try:
+        df = history(symbol) if timeframe == '1D' else history(symbol, months=spec['months'])
+    except (ValueError, OSError):
+        from psx_backup import daily
+        from psx_data import validate
+        today = pd.Timestamp.now(tz='Asia/Karachi').tz_localize(None).normalize()
+        df = validate(daily(symbol, spec['months'] * 32), today)
+        if len(df) < 40 or not (df.tail(40).volume > 0).any():
+            raise ValueError('Insufficient completed sessions')
+        source = SCS_SOURCE
     if spec['rule'] is not None:
         # Resample completed daily candles only. OHLCV is aggregated from true PSX data;
         # no intraday values are invented. The final in-progress bucket is removed.
@@ -51,7 +61,7 @@ def candles_for_timeframe(symbol, timeframe):
         df = grouped.reset_index()
         if len(df) < spec['lookback']:
             raise ValueError(f'Not enough completed daily history to build 40 {spec["label"].lower()} candles.')
-    return df.tail(spec['lookback']), spec
+    return df.tail(spec['lookback']), dict(spec, source=source)
 
 
 @app.get('/')
@@ -122,6 +132,8 @@ def forecast():
                     'Actual PSX daily OHLCV is used. Traded value is estimated by the official predictor.',
                     'Weekly and monthly dates are period labels. Daily dates skip weekends and listed 2026 holidays. Today’s incomplete session is excluded.',
                     'Historical prices are as reported; corporate-action adjustment is not verified.']
+        if not is_intraday and spec['source'] == SCS_SOURCE:
+            warnings[1] = 'SCS Trade daily OHLCV used because PSX history was unavailable. Traded value is estimated.'
         if any(stamp.year != 2026 for stamp in dates):
             warnings.append("Outside the 2026 PSX calendar, holiday closures are unknown. Check exchange notices.")
         warnings.append("Calendar dates can change, especially lunar holidays. Special hours are not modeled.")
@@ -141,7 +153,7 @@ def forecast():
                        last_session=context.timestamps.iloc[-1].strftime('%Y-%m-%d %H:%M PKT' if is_intraday else '%Y-%m-%d'),
                        generated_at=pd.Timestamp.now(tz='Asia/Karachi').isoformat(),
                        lookback=spec['lookback'], horizon=spec['horizon'], samples=5, warnings=warnings,
-                       source=('User-imported intraday CSV' if imported else SCS_SOURCE) if is_intraday else 'https://dps.psx.com.pk/historical',
+                       source=('User-imported intraday CSV' if imported else SCS_SOURCE) if is_intraday else spec['source'],
                        model='NeoQuasar/Kronos-small')
     except ValueError as exc:
         return jsonify(error="Check the ticker, interval and candle history, including CSV timestamps."), 422

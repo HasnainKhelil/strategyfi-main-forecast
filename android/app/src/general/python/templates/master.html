@@ -56,7 +56,7 @@ $('tf').onchange=()=>$('hz').value=DEF[$('tf').value];$('hz').value=DEF['15m'];
 async function loadTickers(){const token=++tickerRequest;$('st').textContent='Loading tickers...';$('sym').value='';$('syms').replaceChildren();
  try{const r=await(await fetch('/api/tickers?exchange='+$('ex').value)).json();if(token!==tickerRequest)return;
  $('syms').innerHTML=(r.symbols||[]).map(s=>'<option value="'+esc(s)+'">').join('');
- $('st').textContent=r.error||((r.symbols||[]).length+' tickers available - type to search');}catch(e){if(token===tickerRequest)$('st').textContent='Ticker lookup failed: '+e.message;}}
+ $('st').textContent=r.error||r.warning||((r.symbols||[]).length+' tickers available - type to search');}catch(e){if(token===tickerRequest)$('st').textContent='Ticker lookup failed: '+e.message;}}
 function setTf(){const p=$('ex').value==='psx';$('tf').innerHTML=(p?['1d','1w','1M']:Object.keys(DEF)).map(k=>'<option>'+k+'</option>').join('');$('tf').value=p?'1d':'15m';$('hz').value=DEF[$('tf').value];}
 $('ex').onchange=()=>{resetAutomaticContext();setTf();loadTickers();};
 $('sym').addEventListener('input',resetAutomaticContext);loadTickers();

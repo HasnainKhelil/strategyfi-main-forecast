@@ -61,7 +61,8 @@ def tickers():
             cache.write_text(json.dumps(rows), encoding='utf8')
         except (ValueError, requests.RequestException):
             if not cache.exists():
-                raise
+                from psx_backup import saved_companies
+                return saved_companies(), True
             rows = json.loads(cache.read_text(encoding='utf8'))
             stale = True
     result = sorted([{'symbol': r['symbol'], 'name': r.get('name', r['symbol'])}

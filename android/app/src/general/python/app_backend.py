@@ -172,7 +172,16 @@ def _psx_json_old(path, tries=8):
 
 
 def psx_df(sym, tf):
-    rows = (psx_json("timeseries/eod/" + sym) or {}).get("data") or []
+    try:
+        rows = (psx_json("timeseries/eod/" + sym) or {}).get("data") or []
+    except ValueError:
+        rows = []
+    backup = not rows
+    if backup:
+        from psx_backup import daily
+        candles = daily(sym, 3000)
+        rows = [(int(r.timestamps.timestamp()), r.close, r.volume, r.open)
+                for r in candles.itertuples()]
     if not rows:
         raise ValueError("No PSX data for " + sym)
     d = pd.DataFrame([x[:4] for x in rows], columns=["t", "close", "volume", "open"])
@@ -185,7 +194,9 @@ def psx_df(sym, tf):
     if tf != "1d":
         d = d.resample("W-MON" if tf == "1w" else "MS", closed="left", label="left").agg(
             dict(open="first", high="max", low="min", close="last", volume="sum", amount="sum")).dropna(subset=["open"])
-    return d.reset_index()[["timestamps"] + COLS]
+    result = d.reset_index()[["timestamps"] + COLS]
+    result.attrs["psx_backup"] = backup
+    return result
 
 
 def get_df(ex, sym, tf):
@@ -347,7 +358,12 @@ def tickers():
             with xlock:
                 return jsonify(symbols=sorted(s.name for s in mt5.symbols_get()))
         if request.args.get("exchange") == "psx":
-            j = psx_json("symbols")
+            try:
+                j = psx_json("symbols")
+            except ValueError:
+                from psx_backup import saved_companies
+                return jsonify(symbols=sorted(r['symbol'] for r in saved_companies()),
+                               warning="Using saved PSX tickers. Listings may have changed.")
             j = j.get("data", []) if isinstance(j, dict) else j
             return jsonify(symbols=sorted(s["symbol"] for s in j if not s.get("isDebt")))
         info = requests.get(FAPI + "exchangeInfo", timeout=20).json()
@@ -394,6 +410,7 @@ def forecast():
         if ex == "psx" and tf not in ("1d", "1w", "1M"):
             raise ValueError("PSX data only supports 1d, 1w and 1M candles")
         df = get_df(ex, sym, tf)
+        backup = df.attrs.get("psx_backup", False)
         # Exclude the live, incomplete candle. All providers use bar-open timestamps.
         now = pd.Timestamp.now(tz="UTC").tz_localize(None)
         ends = df.timestamps + (pd.DateOffset(months=1) if tf == "1M" else pd.Timedelta(seconds=SECS[tf]))
@@ -410,7 +427,9 @@ def forecast():
         total = len(df)
         full = df
         if ex == "psx":
-            warn = ("PSX portal data has no true high/low, so candle wicks and support/resistance are approximate. " + warn).strip()
+            warn = ("PSX candle ranges are estimated from open and close. " + warn).strip()
+        if backup:
+            warn = "SCS Trade daily prices used because PSX history was unavailable. " + warn
         df = indicators(df.tail(5000).reset_index(drop=True))
         ctx = df.tail(480).reset_index(drop=True)
         last = ctx.timestamps.iloc[-1]

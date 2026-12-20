@@ -4,7 +4,7 @@
 
 ## Android installation
 
-Get Main-Forecast.apk and its checksum from [Releases](https://github.com/HasnainKhelil/strategyfi-main-forecast/releases/latest). On Windows run `Get-FileHash Main-Forecast.apk` and compare the full SHA-256 digest before opening the APK on an arm64 Android 7+ phone. Version 1.0.1 displays “Not financial advice” in the app.
+Get Main-Forecast.apk and its checksum from [Releases](https://github.com/HasnainKhelil/strategyfi-main-forecast/releases/latest). On Windows run `Get-FileHash Main-Forecast.apk` and compare the full SHA-256 digest before opening the APK on an ARM64 or x86-64 Android 7+ device. Version 1.0.2 displays “Not financial advice” in the app.
 
 Keep the app open during inference. After 30 seconds in the background the engine shuts down and unfinished work may be lost. Internet access is needed for prices.
 
