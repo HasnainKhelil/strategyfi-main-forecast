@@ -1,0 +1,52 @@
+# Python environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# Local data, downloaded weights, and generated output
+data_cache/
+prediction_results/
+*.onnx
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.safetensors
+*.parquet
+*.feather
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+
+# Android SDK, local exports, builds, and signing material
+android/tools/
+android/tmp/
+android/.gradle/
+android/local.properties
+android/signing/
+android/models/
+android/app/build/
+android/app/src/main/assets/models/
+android/build-log.txt
+android/*.log
+android/*thread-dump.txt
+Mobile APKs/
+
+# Secrets and editor files
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+release.properties
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

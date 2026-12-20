@@ -1,0 +1,12 @@
+tools/
+tmp/
+.gradle/
+app/build/
+local.properties
+signing/
+models/*.onnx
+app/src/main/assets/models/
+*.log
+build-log.txt
+emulator/
+outputs/

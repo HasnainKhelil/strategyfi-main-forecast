@@ -1,0 +1,4 @@
+-r requirements.txt
+Flask>=3.0,<4
+requests>=2.31,<3
+# Optional on Windows for MT5 / Exness: pip install MetaTrader5

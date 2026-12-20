@@ -1,0 +1,139 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StrategyFi Forecast</title>
+<script src="/static/lightweight-charts.js"></script>
+<style>
+body{margin:0;background:#0e1117;color:#d1d4dc;font-family:Arial,sans-serif}
+header{padding:20px 18px 12px}h1{font-size:23px;margin:0 0 6px}header p{color:#9aa0ad;margin:0;font-size:13px}
+.panel{padding:14px 18px;border-bottom:1px solid #30363d;line-height:1.6}.panel summary{cursor:pointer;color:#a5c7ff}
+textarea{box-sizing:border-box;width:100%;min-height:100px;background:#161b22;color:#d1d4dc;border:1px solid #444;padding:10px;margin-top:10px}
+#fetchContext{background:#1f6feb;color:white;border-color:#388bfd}button:disabled{opacity:.5;cursor:wait!important}.evidence{margin:10px 0;padding:10px 12px;background:#161b22;border-left:3px solid #58a6ff}.evidence a{color:#8fc7ff}.evidence small{display:block;color:#9aa0ad}#contextStatus{margin:8px 0;color:#b6d5ff}#contextWarnings{font-size:13px;color:#a6adbb}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.flow button,button.secondary{background:#161b22;color:#d1d4dc;border:1px solid #444;padding:8px 12px;border-radius:6px;cursor:pointer}
+.flow button.active{border-color:#58a6ff;background:#162b47}.flow button.conflict{border-color:#ff9800}
+#details{padding:10px;background:#161b22;white-space:pre-wrap;max-height:280px;overflow:auto;font-size:13px}
+#summary{margin-bottom:10px}.legend{font-size:12px;color:#9aa0ad;padding:8px 18px}#empty{padding:70px 20px;text-align:center;color:#9aa0ad}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:right;padding:7px;border-bottom:1px solid #30363d}th:first-child,td:first-child{text-align:left}.table-wrap{overflow:auto;max-height:320px}
+@media(max-width:750px){.lay{display:block}.obp{max-width:none!important}#sym{width:150px}}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:#161b22}
+#bar select,#bar input,#bar button{background:#0e1117;color:#d1d4dc;border:1px solid #333;border-radius:4px;padding:7px 9px;font-size:14px}
+#sym{width:190px}#hz{width:70px}#go{background:#2962ff;border-color:#2962ff;cursor:pointer}#go:disabled{opacity:.5}
+#st{font-size:13px;color:#9aa0ad}.warn{background:#3a2f12;color:#f5c518;padding:7px 12px;font-size:13px}
+.lay{display:flex}.col{flex:3;min-width:0}#main{position:relative;height:440px}
+#ohlc{position:absolute;left:10px;top:6px;z-index:2;font-size:13px;background:rgba(19,23,34,.9);padding:6px 10px;border-radius:6px;pointer-events:none;line-height:1.5}
+.pl{font-size:12px;color:#787b86;padding:4px 10px}
+.obp{max-width:300px!important}.hd{text-align:center;font-weight:bold;margin-bottom:6px}
+.fi{margin:7px 0;padding-left:8px;border-left:3px solid #555;line-height:1.4}.fi.pos{border-color:#26a69a}.fi.neg{border-color:#ef5350}
+.fn{color:#787b86;font-size:11px;margin-top:8px}
+.obp{flex:1;max-width:270px;padding:10px;font-size:12px}.obp .t{text-align:center;font-weight:bold;margin-bottom:6px}
+.r{display:flex;align-items:center;height:18px;position:relative;margin:1px 0}
+.r i{position:absolute;left:0;top:0;height:100%;opacity:.25}.r i.a{background:#ef5350}.r i.b{background:#26a69a}
+.r b{width:100px;text-align:right;padding-right:8px;font-weight:normal;z-index:1}.r span{z-index:1}
+</style></head><body>
+<header><p>Phone edition · MT5/Exness requires Windows and is unavailable here. Internet is needed for prices.</p><h1>StrategyFi · Context-aware forecast</h1><p>Kronos paths, technical structure, and attributed fundamental context.</p><p><strong>Not financial advice.</strong> Forecasts are uncertain research estimates, not investment recommendations.</p></header>
+<div id="bar">
+<select id="ex"><option value="binance">Binance Futures (perpetual)</option><option value="psx">Pakistan Stock Exchange (PSX)</option></select>
+<input id="sym" list="syms" placeholder="Search ticker..."><datalist id="syms"></datalist>
+<select id="tf"></select>
+<label style="font-size:13px">Forecast candles <input id="hz" type="number" min="1" max="120"></label>
+<label style="font-size:13px">Paths <select id="candidates"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+<button id="go">Generate forecast</button><span id="st" role="status" aria-live="polite"></span></div>
+<details class="panel"><summary>Fundamental context (optional)</summary>
+<p>Choose your ticker, then click <strong>Fetch fundamental information</strong>. The app will look up available public data and fill in the source, summary, score and confidence for you. When it is ready, click <strong>Generate forecast</strong> above.</p>
+<button class="secondary" id="fetchContext">Fetch fundamental information</button> <button class="secondary" id="clearContext">Clear</button>
+<div id="contextStatus" role="status" aria-live="polite">No information fetched yet. This step is optional.</div>
+<div id="contextEvidence"></div><div id="contextWarnings"></div>
+<details><summary>Advanced: view or edit the filled JSON</summary>
+<textarea id="context" aria-label="Fundamental context JSON" placeholder='{"signals": []}'></textarea>
+<small>Automatic scores use simple rules and limited data. They are not guaranteed predictions. You do not need to edit this box.</small></details></details>
+<section id="engine" class="panel" hidden><div id="summary"></div><div class="flow" id="flow"></div><div id="details"></div>
+<label><input id="showScenario" type="checkbox" checked> Show synthetic conflict scenario</label> <button id="download" class="secondary">Download full result</button></section>
+<div class="legend">Green/red: history · Blue/orange: selected Kronos path · Grey: first sampled baseline · Purple: synthetic conflict scenario · Dashed levels: technical structure/invalidation</div>
+<div id="out"><div id="empty">Choose a market and ticker, then generate a forecast.<br>Missing fundamental evidence leaves the cross-reference unconfirmed.</div></div>
+<details id="trajectory" class="panel" hidden><summary>Candle trajectory: bodies, wicks and volume</summary><div class="table-wrap" id="table"></div></details>
+<script>
+const DEF=__DEF__,$=id=>document.getElementById(id);let charts=[],latest=null,scenarioSeries=null,tickerRequest=0,contextRequest=0,autoContext=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('tf').innerHTML=Object.keys(DEF).map(k=>'<option>'+k+'</option>').join('');$('tf').value='15m';
+$('tf').onchange=()=>$('hz').value=DEF[$('tf').value];$('hz').value=DEF['15m'];
+async function loadTickers(){const token=++tickerRequest;$('st').textContent='Loading tickers...';$('sym').value='';$('syms').replaceChildren();
+ try{const r=await(await fetch('/api/tickers?exchange='+$('ex').value)).json();if(token!==tickerRequest)return;
+ $('syms').innerHTML=(r.symbols||[]).map(s=>'<option value="'+esc(s)+'">').join('');
+ $('st').textContent=r.error||((r.symbols||[]).length+' tickers available - type to search');}catch(e){if(token===tickerRequest)$('st').textContent='Ticker lookup failed: '+e.message;}}
+function setTf(){const p=$('ex').value==='psx';$('tf').innerHTML=(p?['1d','1w','1M']:Object.keys(DEF)).map(k=>'<option>'+k+'</option>').join('');$('tf').value=p?'1d':'15m';$('hz').value=DEF[$('tf').value];}
+$('ex').onchange=()=>{resetAutomaticContext();setTf();loadTickers();};
+$('sym').addEventListener('input',resetAutomaticContext);loadTickers();
+const mk=(el,h,vis)=>{const c=LightweightCharts.createChart(el,{height:h,layout:{background:{color:'#0e1117'},textColor:'#d1d4dc'},grid:{vertLines:{color:'#1e222d'},horzLines:{color:'#1e222d'}},rightPriceScale:{borderColor:'#333'},timeScale:{borderColor:'#333',timeVisible:true,visible:vis},crosshair:{mode:0}});charts.push(c);return c;};
+const rows=(a,c)=>{const m=Math.max(...a.map(x=>x[1]));return a.map(x=>'<div class="r"><i class="'+c+'" style="width:'+(x[1]/m*100)+'%"></i><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');};
+function render(d){
+ charts.forEach(c=>c.remove());charts=[];
+ const ob=d.fund?'<div class="obp"><div class="t">Market snapshot</div><div class="hd">'+esc(d.fund.head)+'</div>'+d.fund.items.map(i=>'<div class="fi '+esc(i.tone)+'"><b>'+esc(i.label)+'</b><br>'+esc(i.text)+'</div>').join('')+'<div class="fn">Price/positioning heuristics. This snapshot is separate from the attributed fundamental inputs. Calendar dates are a static reference.</div></div>':'';
+ $('out').innerHTML=(d.warn?'<div class="warn">'+esc(d.warn)+'</div>':'')+'<div class="lay"><div class="col"><div id="main"><div id="ohlc"></div></div><div class="pl">RSI (14)</div><div id="rsi"></div><div class="pl">MACD (12, 26, 9)</div><div id="macd"></div></div>'+ob+'</div>';
+ const pf={type:'price',precision:d.prec,minMove:Math.pow(10,-d.prec)},q=Math.min(8,d.prec+2),mf={type:'price',precision:q,minMove:Math.pow(10,-q)};
+ const m=mk($('main'),440,true),r=mk($('rsi'),130,false),c=mk($('macd'),150,false);
+ const hs=m.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderVisible:false,wickUpColor:'#26a69a',wickDownColor:'#ef5350',priceFormat:pf});
+ hs.setData(d.hist);hs.setMarkers(d.fomc);
+ const fs=m.addCandlestickSeries({upColor:'#2962ff',downColor:'#ff9800',borderVisible:false,wickUpColor:'#2962ff',wickDownColor:'#ff9800',priceFormat:pf});
+ fs.setData(d.fc);
+ m.addLineSeries({color:'#888888',lineWidth:1,lineStyle:2,priceFormat:pf,title:'First sample'}).setData(d.baseline.map(x=>({time:x.time,value:x.close})));
+ scenarioSeries=m.addCandlestickSeries({upColor:'#c084fc',downColor:'#9333ea',borderVisible:false,wickUpColor:'#c084fc',wickDownColor:'#9333ea',priceFormat:pf,visible:$('showScenario').checked});scenarioSeries.setData(d.scenario);
+ const ta=d.analysis.technical;
+ Object.entries(ta.fibonacci).forEach(([name,price])=>hs.createPriceLine({price,color:'#a78bfa',lineWidth:1,lineStyle:2,title:'Fib '+name}));
+ ta.trendlines.forEach(line=>m.addLineSeries({color:'#38bdf8',lineWidth:1,priceFormat:pf,lastValueVisible:false,priceLineVisible:false}).setData(line.points));
+ ta.order_blocks.forEach(block=>[block.low,block.high].forEach(price=>hs.createPriceLine({price,color:'#475569',lineWidth:1,lineStyle:3,title:'Heuristic block'})));
+ if(d.analysis.invalidation!==null)hs.createPriceLine({price:d.analysis.invalidation,color:'#fbbf24',lineWidth:2,lineStyle:2,title:'Invalidation'});
+ m.addLineSeries({color:'#ffffff',lineWidth:1,priceFormat:pf}).setData(d.sma20);
+ m.addLineSeries({color:'#ab47bc',lineWidth:1,priceFormat:pf}).setData(d.sma50);
+ d.res.forEach(p=>hs.createPriceLine({price:p,color:'#ef5350',lineWidth:1,lineStyle:2,title:'R'}));
+ d.sup.forEach(p=>hs.createPriceLine({price:p,color:'#26a69a',lineWidth:1,lineStyle:2,title:'S'}));
+ const rs=r.addLineSeries({color:'#f5c518',lineWidth:1});rs.setData(d.rsi);
+ [70,30].forEach(p=>rs.createPriceLine({price:p,color:p>50?'#ef5350':'#26a69a',lineWidth:1,lineStyle:1}));
+ c.addHistogramSeries({priceFormat:mf}).setData(d.mh);
+ c.addLineSeries({color:'#2962ff',lineWidth:1,priceFormat:mf}).setData(d.macd);
+ c.addLineSeries({color:'#ff9800',lineWidth:1,priceFormat:mf}).setData(d.sig);
+ const all=[m,r,c];let s=false;
+ all.forEach((x,i)=>x.timeScale().subscribeVisibleLogicalRangeChange(g=>{if(s||!g)return;s=true;all.forEach((y,j)=>{if(j!==i)y.timeScale().setVisibleLogicalRange(g)});s=false;}));
+ m.timeScale().setVisibleLogicalRange({from:Math.max(0,d.hist.length-120),to:d.hist.length+d.fc.length+6});
+ const box=(t,b,l,col)=>$('ohlc').innerHTML='<b style="color:'+col+'">'+l+' - '+new Date(t*1000).toLocaleString()+'</b><br>O '+b.open+' H '+b.high+' L '+b.low+' C '+b.close;
+ m.subscribeCrosshairMove(p=>{if(!p.time)return;const a=p.seriesData.get(hs),f=p.seriesData.get(fs);
+  if(a)box(p.time,a,'Historical','#26a69a');else if(f){box(p.time,f,'Selected Kronos path','#2962ff');const scenario=p.seriesData.get(scenarioSeries);if(scenario&&$('showScenario').checked)$('ohlc').innerHTML+='<br><span style="color:#c084fc">Synthetic scenario</span> O '+scenario.open+' H '+scenario.high+' L '+scenario.low+' C '+scenario.close;}});
+ const l=d.hist[d.hist.length-1];box(l.time,l,'Historical','#26a69a');
+ showAnalysis(d);}
+function showAnalysis(d){const a=d.analysis,fa=a.fundamentals;latest=d;$('engine').hidden=false;$('trajectory').hidden=false;
+ $('summary').textContent=d.symbol+' · '+a.state.toUpperCase()+' · '+(fa.status==='unavailable'?'No current attributed fundamental evidence. ':('Fundamental score '+fa.score.toFixed(2)+'; coverage '+Math.round(fa.coverage*100)+'%. '))+'Selected path '+a.selected_candidate+'/'+a.candidates.length+'. '+a.confidence+'. '+(a.invalidation===null?'No directional invalidation.':'Heuristic invalidation '+a.invalidation_direction+' '+a.invalidation.toFixed(d.prec)+'. ')+(a.selected_matches_direction?'':'No directional match in selected path. ')+(a.scenario_note||'');
+ const steps=[['Technical sketch',a.technical],['Fundamental gears',fa],['Cross-reference',{state:a.state,selected_matches_direction:a.selected_matches_direction,candidates:a.candidates}],['Recalibration',{sampling:a.sampling,scenario:a.scenario_label,note:'Synthetic override is a separate constructed scenario, not a calibrated model prediction.'}],['Trajectory',{invalidation:a.invalidation,confidence:a.confidence,volume_note:a.volume_note}]];
+ $('flow').replaceChildren();steps.forEach(([label,value],i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+label;b.className=a.state==='conflict'&&i===3?'conflict':'';b.onclick=()=>{[...$('flow').children].forEach(x=>x.classList.remove('active'));b.classList.add('active');$('details').textContent=JSON.stringify(value,null,2);};$('flow').appendChild(b);});$('flow').children[2].click();
+ const rows=[...d.fc.map(x=>({...x,kind:'Selected model'})),...d.scenario.map(x=>({...x,kind:'Synthetic scenario'}))];
+ $('table').innerHTML='<table><thead><tr>'+['Path / UTC','Open','High','Low','Close','Body','Upper wick','Lower wick','Volume'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr><td>'+x.kind+'<br>'+new Date(x.time*1000).toISOString()+'</td>'+[x.open,x.high,x.low,x.close,x.close-x.open,x.high-Math.max(x.open,x.close),Math.min(x.open,x.close)-x.low,x.volume].map(v=>'<td>'+v.toFixed(d.prec)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+$('showScenario').onchange=()=>scenarioSeries?.applyOptions({visible:$('showScenario').checked});
+$('download').onclick=()=>{if(!latest)return;const url=URL.createObjectURL(new Blob([JSON.stringify(latest,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=latest.symbol+'-'+latest.timeframe+'-forecast.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+function resetAutomaticContext(){contextRequest++;$('fetchContext').disabled=false;
+ if(autoContext){$('context').value='';autoContext=null;}
+ $('contextEvidence').replaceChildren();$('contextWarnings').textContent='';$('contextStatus').textContent='Choose the ticker, then fetch its information.';
+}
+$('clearContext').onclick=()=>{resetAutomaticContext();$('context').value='';$('contextStatus').textContent='Cleared. You can fetch again or generate a forecast without this step.';};
+$('context').addEventListener('input',()=>{autoContext=null;contextRequest++;$('fetchContext').disabled=false;$('contextEvidence').replaceChildren();$('contextWarnings').textContent='';$('contextStatus').textContent='Using your manually edited JSON.';});
+$('fetchContext').onclick=async()=>{
+ const exchange=$('ex').value,symbol=$('sym').value.trim();if(!symbol){$('contextStatus').textContent='Please choose a ticker first.';return;}
+ const token=++contextRequest,original=$('context').value;$('fetchContext').disabled=true;
+ $('contextStatus').textContent='Looking up public data for '+symbol+'…';$('contextEvidence').replaceChildren();$('contextWarnings').textContent='';
+ try{const response=await fetch('/api/fundamental-context?'+new URLSearchParams({exchange,symbol}));const result=await response.json();
+  if(token!==contextRequest||exchange!==$('ex').value||symbol!==$('sym').value.trim()||original!==$('context').value)return;
+  if(!response.ok||result.error)throw new Error(result.error||'The lookup failed');
+  const signals=result.context.signals;$('context').value=JSON.stringify(result.context,null,2);autoContext={exchange,symbol};
+  $('contextStatus').textContent=signals.length?'Ready: '+signals.length+' source assessment'+(signals.length===1?'':'s')+' filled automatically for '+symbol+'. Now click Generate forecast.':'No usable information was available for '+symbol+'. You can still generate a technical forecast.';
+  signals.forEach(s=>{const card=document.createElement('div');card.className='evidence';const heading=document.createElement('strong');heading.textContent=s.category.replace('_',' ')+' · '+(s.score>0?'supportive':s.score<0?'headwind':'neutral');
+   const summary=document.createElement('div');summary.textContent=s.summary;const source=document.createElement('a');source.textContent='View source';source.href=s.source;source.target='_blank';source.rel='noopener noreferrer';
+   const info=document.createElement('small');info.textContent='Data: '+(s.data_as_of||s.observed_at)+' · automatic score '+s.score+' · rule confidence '+Math.round(s.confidence*100)+'% (not a win probability)';card.append(heading,summary,source,info);$('contextEvidence').appendChild(card);});
+  $('contextWarnings').textContent=[result.explanation,...result.warnings].join(' ');
+ }catch(e){if(token===contextRequest){$('contextStatus').textContent='Could not fetch information: '+e.message+'. Please try again. Your existing JSON was kept.';}}
+ finally{if(token===contextRequest)$('fetchContext').disabled=false;}
+};
+window.addEventListener('resize',()=>charts.forEach(c=>c.applyOptions({width:$('main').clientWidth})));
+$('go').onclick=async()=>{const sym=$('sym').value.trim();if(!sym){$('st').textContent='Pick a ticker first';return;}
+ if($('fetchContext').disabled){$('st').textContent='Please wait for the fundamental information lookup to finish.';return;}
+ $('go').disabled=true;$('st').textContent='Downloading full history and forecasting - the first load of a ticker can take several minutes, later loads are fast...';
+ try{const body={exchange:$('ex').value,symbol:sym,tf:$('tf').value,horizon:Number($('hz').value),candidates:Number($('candidates').value)};if($('context').value.trim())body.context=JSON.parse($('context').value);
+  const d=await(await fetch('/api/forecast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+  if(d.error)$('st').textContent='Error: '+d.error;else{render(d);$('st').textContent=sym+' '+$('tf').value+' - done ('+d.total+' candles loaded)';}
+ }catch(e){$('st').textContent='Error: '+e;}
+ $('go').disabled=false;};
+</script></body></html>

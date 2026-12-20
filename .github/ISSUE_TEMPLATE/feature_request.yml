@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest a focused improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: limitations
+    attributes:
+      label: Data, accuracy, or privacy limitations
+      description: Forecast outputs are not financial advice.
+    validations:
+      required: false

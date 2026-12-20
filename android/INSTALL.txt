@@ -1,0 +1,5 @@
+# Android installation
+
+Build a debug APK from source using the instructions in `README.md`. On the phone, open the APK and follow Android's install prompt. Allow internet access for market data. The first forecast can take several minutes while the model initializes.
+
+The Android app does not include the desktop MetaTrader 5 connection. It does not place trades. Forecasts are uncertain estimates and are not financial advice.

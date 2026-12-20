@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible app or documentation problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include credentials, account identifiers, or private market data."
+  - type: input
+    id: version
+    attributes:
+      label: Commit or release
+      placeholder: main branch or tag
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use public or synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized error output
+      render: text
+    validations:
+      required: false
