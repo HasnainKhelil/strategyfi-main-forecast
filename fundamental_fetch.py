@@ -243,7 +243,7 @@ def fetch_context(exchange, symbol, now=None):
                     signal["symbol"] = symbol
                     signals.append(signal)
                 except (requests.RequestException, ValueError, TypeError, KeyError, UnicodeError) as exc:
-                    errors.append(f"{label}: {exc}")
+                    errors.append(f"{label}: source unavailable")
     status = "ready" if signals and not errors else "partial" if signals else "unavailable"
     return dict(status=status, exchange=exchange, symbol=symbol, fetched_at=now.isoformat(),
                 context={"signals": signals}, warnings=notes + errors,

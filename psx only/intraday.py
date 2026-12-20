@@ -56,6 +56,11 @@ def read_candles(text, symbol, spec, now=None):
         raise ValueError('Could not read the candle file. Check its dates and numeric columns.') from exc
 
 
+# Snapshot of the PSX 2026 annual calendar. Lunar dates may change.
+HOLIDAYS = tuple("2026-" + day for day in
+                 "02-05 03-20 03-21 03-22 03-23 05-01 05-26 05-27 05-28 06-25 06-26 08-14 08-25 11-09 12-25".split())
+
+
 def future_times(context, horizon):
     """Repeat observed weekday time slots; no claim of an official exchange calendar."""
     dates = context.timestamps
@@ -67,6 +72,8 @@ def future_times(context, horizon):
     last = dates.iloc[-1]
     result = []
     for day in pd.date_range(last.normalize(), periods=370):
+        if day.strftime("%Y-%m-%d") in HOLIDAYS:
+            continue
         for offset in sorted(slots.get(day.weekday(), [])) if day.weekday() < 5 else []:
             stamp = day + offset
             if stamp > last:

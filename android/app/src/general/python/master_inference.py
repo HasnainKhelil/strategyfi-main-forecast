@@ -133,7 +133,7 @@ def fundamental_gears(document, exchange, symbol, as_of=None):
             buckets[category].append(score * confidence)
             accepted.append(dict(signal, score=score, confidence=confidence))
         except (ValueError, TypeError, KeyError, OverflowError) as exc:
-            rejected.append(str(exc))
+            rejected.append("Invalid context input. Check dates, values and source fields.")
     score = sum(WEIGHTS[k] * float(np.mean(v)) for k, v in buckets.items() if v)
     coverage = sum(WEIGHTS[k] for k, v in buckets.items() if v)
     direction = 1 if score >= 0.20 else -1 if score <= -0.20 else 0

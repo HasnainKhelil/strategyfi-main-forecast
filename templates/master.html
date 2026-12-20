@@ -93,8 +93,8 @@ function render(d){
  m.timeScale().setVisibleLogicalRange({from:Math.max(0,d.hist.length-120),to:d.hist.length+d.fc.length+6});
  const box=(t,b,l,col)=>$('ohlc').innerHTML='<b style="color:'+col+'">'+l+' - '+new Date(t*1000).toLocaleString()+'</b><br>O '+b.open+' H '+b.high+' L '+b.low+' C '+b.close;
  m.subscribeCrosshairMove(p=>{if(!p.time)return;const a=p.seriesData.get(hs),f=p.seriesData.get(fs);
-  if(a)box(p.time,a,'Historical','#26a69a');else if(f){box(p.time,f,'Selected Kronos path','#2962ff');const scenario=p.seriesData.get(scenarioSeries);if(scenario&&$('showScenario').checked)$('ohlc').innerHTML+='<br><span style="color:#c084fc">Synthetic scenario</span> O '+scenario.open+' H '+scenario.high+' L '+scenario.low+' C '+scenario.close;}});
- const l=d.hist[d.hist.length-1];box(l.time,l,'Historical','#26a69a');
+  if(a)box(p.time,a,(d.exchange==='psx'?'Historical · estimated H/L':'Historical'),'#26a69a');else if(f){box(p.time,f,'Selected Kronos path','#2962ff');const scenario=p.seriesData.get(scenarioSeries);if(scenario&&$('showScenario').checked)$('ohlc').innerHTML+='<br><span style="color:#c084fc">Synthetic scenario</span> O '+scenario.open+' H '+scenario.high+' L '+scenario.low+' C '+scenario.close;}});
+ const l=d.hist[d.hist.length-1];box(l.time,l,(d.exchange==='psx'?'Historical · estimated H/L':'Historical'),'#26a69a');
  showAnalysis(d);}
 function showAnalysis(d){const a=d.analysis,fa=a.fundamentals;latest=d;$('engine').hidden=false;$('trajectory').hidden=false;
  $('summary').textContent=d.symbol+' · '+a.state.toUpperCase()+' · '+(fa.status==='unavailable'?'No current attributed fundamental evidence. ':('Fundamental score '+fa.score.toFixed(2)+'; coverage '+Math.round(fa.coverage*100)+'%. '))+'Selected path '+a.selected_candidate+'/'+a.candidates.length+'. '+a.confidence+'. '+(a.invalidation===null?'No directional invalidation.':'Heuristic invalidation '+a.invalidation_direction+' '+a.invalidation.toFixed(d.prec)+'. ')+(a.selected_matches_direction?'':'No directional match in selected path. ')+(a.scenario_note||'');

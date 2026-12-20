@@ -62,3 +62,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md
 ## License
 
 Project source is licensed under the MIT License. Kronos source retains its upstream MIT attribution; bundled Lightweight Charts source retains its Apache 2.0 notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the license files under `android/` and `psx only/static/`.
+
+### PSX price fields
+
+The chart labels historical highs and lows estimated from reported opens and closes. The downloaded JSON includes `historical_high_low` alongside `hist`. Weekly and monthly ranges use the daily estimates. For reported daily OHLCV use [PSX Only](https://github.com/HasnainKhelil/strategyfi-psx-forecast).

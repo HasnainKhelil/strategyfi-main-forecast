@@ -445,7 +445,7 @@ def forecast():
         fund = fundamentals(ex, sym, tf, full, df)
         mh = [dict(time=a, value=round(float(v), 8), color="#26a69a" if v >= 0 else "#ef5350")
               for a, v in zip(t, h.mh) if pd.notna(v)]
-        return jsonify(hist=cs(h, t), fc=cs(p, ft), sma20=ln("sma20"), sma50=ln("sma50"), rsi=ln("rsi", 2),
+        return jsonify(hist=cs(h, t), historical_high_low="estimated from open and close" if ex=="psx" else "provider", fc=cs(p, ft), sma20=ln("sma20"), sma50=ln("sma50"), rsi=ln("rsi", 2),
                        macd=ln("macd", 8), sig=ln("sig", 8), mh=mh, res=[round(x, P) for x in res],
                        sup=[round(x, P) for x in sup], fomc=marks, fund=fund, prec=P, warn=warn.strip(), total=total,
                        baseline=cs(baseline, ft), scenario=cs(scenario, ft) if scenario is not None else [],

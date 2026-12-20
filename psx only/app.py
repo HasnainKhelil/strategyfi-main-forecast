@@ -6,7 +6,7 @@ import pandas as pd
 from flask import Flask, jsonify, render_template, request
 
 from psx_data import COLS, history, tickers
-from intraday import SPECS, read_candles, future_times
+from intraday import HOLIDAYS, SPECS, read_candles, future_times
 from scs_data import intraday_history, SOURCE as SCS_SOURCE
 
 TIMEFRAMES = {
@@ -106,7 +106,7 @@ def forecast():
         if is_intraday:
             dates = future_times(context, spec['horizon'])
         elif timeframe == '1D':
-            dates = pd.Series(pd.bdate_range(context.timestamps.iloc[-1] + pd.Timedelta(days=1), periods=spec['horizon']))
+            dates = pd.Series(pd.date_range(context.timestamps.iloc[-1] + pd.Timedelta(days=1), freq=pd.offsets.CustomBusinessDay(holidays=HOLIDAYS), periods=spec['horizon']))
         elif timeframe == '1W':
             dates = pd.Series(pd.date_range(context.timestamps.iloc[-1] + pd.Timedelta(days=7), periods=spec['horizon'], freq='7D'))
         else:
@@ -124,11 +124,14 @@ def forecast():
                    (prediction[COLS[:4]] <= 0).any(axis=1))
         warnings = ['PSX was not separately evaluated in the paper; forecast accuracy here is unverified.',
                     'Actual PSX daily OHLCV is used. Traded value is estimated by the official predictor.',
-                    'Future dates skip weekends but do not account for PSX holidays. Today’s incomplete session is excluded.',
+                    'Weekly and monthly dates are period labels. Daily dates skip weekends and listed 2026 holidays. Today’s incomplete session is excluded.',
                     'Historical prices are as reported; corporate-action adjustment is not verified.']
+        if any(stamp.year != 2026 for stamp in dates):
+            warnings.append("Outside the 2026 PSX calendar, holiday closures are unknown. Check exchange notices.")
+        warnings.append("Calendar dates can change, especially lunar holidays. Special hours are not modeled.")
         if is_intraday:
             warnings[1] = ('Using your imported intraday OHLCV file. File identity and source authenticity are not independently verified.' if imported else 'Intraday OHLCV fetched directly from SCS Trade at the selected interval. Provider delays and missing bars are possible.') + ' Traded value is estimated.'
-            warnings[2] = 'Times are Pakistan time. Future slots repeat observed weekday times; holidays and special sessions are not known. Unfinished candles are excluded.'
+            warnings[2] = 'Times are Pakistan time. Future slots repeat observed weekday times; listed 2026 holidays are skipped. Shortened sessions may differ. Unfinished candles are excluded.'
             if timeframe == '30MIN':
                 warnings.append('30-minute 120-to-24 is an app preset, not a window evaluated in the paper.')
         age = (pd.Timestamp.now(tz='Asia/Karachi').date() - context.timestamps.iloc[-1].date()).days
