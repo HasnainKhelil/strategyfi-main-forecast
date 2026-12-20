@@ -1,5 +1,7 @@
 # StrategyFi Main Forecast
 
+[Android download and checksum](https://github.com/HasnainKhelil/strategyfi-main-forecast/releases/latest) · [User guide](docs/Home.md) · [Discussions](https://github.com/HasnainKhelil/strategyfi-main-forecast/discussions)
+
 StrategyFi is a local desktop and Android application for exploring model based market forecasts. It includes the multi market desktop app, its Android `general` flavor, a PSX only companion app, and the Python source for the forecasting model interface.
 
 > **Not financial advice.** Forecasts are uncertain model outputs for research and education. They are not investment recommendations, signals, or guarantees of future prices or returns. Do your own research and consult a qualified professional before making financial decisions.
@@ -13,7 +15,7 @@ The apps use one forecasting model family with two separately loaded components:
 | Kronos-small | [NeoQuasar/Kronos-small](https://huggingface.co/NeoQuasar/Kronos-small) | Forecast model |
 | Kronos-Tokenizer-base | [NeoQuasar/Kronos-Tokenizer-base](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-base) | Encodes and decodes OHLCV candles |
 
-These are a model and its tokenizer, not two independent market predictors. The apps do not include the downloaded model weights. They are fetched by the Python model loader on first desktop use. Android builds export ONNX files from the same model and tokenizer; see [Android setup](android/README.md).
+These are a model and its tokenizer, not two independent market predictors. The Git checkout excludes pretrained weights. Android releases bundle exported model stages. They are fetched by the Python model loader on first desktop use. Android builds export ONNX files from the same model and tokenizer; see [Android setup](android/README.md).
 
 ## Desktop setup
 
