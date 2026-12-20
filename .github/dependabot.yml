@@ -6,3 +6,9 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule: {interval: monthly}
+  - package-ecosystem: pip
+    directory: "/webui"
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: "/psx only"
+    schedule: {interval: weekly}
