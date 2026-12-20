@@ -38,3 +38,5 @@ Release signing keys and passwords are private build material. Create and store 
 ## Runtime notes
 
 The app serves its local UI on loopback with a random per-launch session token and Origin checks. The main flavor does not provide the desktop MetaTrader 5 connection. The PSX flavor needs live network access for market data. Forecasts remain uncertain model estimates and are not financial advice.
+
+For a signed build, supply FORECAST_KEY_PASSWORD through a secret manager. Set FORECAST_KEYSTORE to the absolute path of the private JKS file if stored outside android/signing. Use the release task for your flavor. Keep the original signing identity for updates.

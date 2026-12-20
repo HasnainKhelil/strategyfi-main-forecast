@@ -6,8 +6,8 @@ android {
         applicationId 'com.localforecast.mobile'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.0.1'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters(providers.gradleProperty('testAbi').getOrElse('arm64-v8a')) }
     }
@@ -19,14 +19,12 @@ android {
     buildFeatures { buildConfig true }
     signingConfigs {
         release {
-            def props = new Properties()
-            def secrets = rootProject.file('signing/release.properties')
-            if (secrets.exists()) {
-                secrets.withInputStream { props.load(it) }
-                storeFile rootProject.file('signing/release.jks')
-                storePassword props['password']
+            def passphrase = System.getenv('FORECAST_KEY_PASSWORD')
+            if (passphrase) {
+                storeFile file(System.getenv('FORECAST_KEYSTORE') ?: rootProject.file('signing/release.jks'))
+                storePassword passphrase
                 keyAlias 'forecast'
-                keyPassword props['password']
+                keyPassword passphrase
             }
         }
     }
@@ -37,12 +35,12 @@ android {
 chaquopy {
     defaultConfig {
         version = '3.11'
-        buildPython(rootProject.file('../venv/Scripts/python.exe').absolutePath)
+        buildPython(System.getenv('FORECAST_PYTHON') ?: rootProject.file('../venv/Scripts/python.exe').absolutePath)
         extractPackages '*'
         pip {
             install 'numpy==1.26.2'
             install 'pandas==2.1.3'
-            install 'flask==3.1.2'
+            install 'flask==3.1.3'
             install 'requests==2.32.5'
             install 'tzdata==2025.2'
         }

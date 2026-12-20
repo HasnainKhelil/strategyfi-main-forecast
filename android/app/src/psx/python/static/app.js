@@ -72,7 +72,7 @@ function render(d){
   volume.setData(d.historical.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'#305b4d':'#59393e'})));
   projected.setMarkers([{time:d.forecast[0].time,position:'aboveBar',color:'#f9b86d',shape:'arrowDown',text:'Forecast begins'}]);
   chart.timeScale().fitContent();$('chart-title').textContent=d.symbol+' · '+d.company;
-  $('asof').textContent='Last completed '+timeframeLabels[d.timeframe].toLowerCase()+' candle: '+d.last_session+' · Source: '+(d.source.includes('scstrade.com')?'SCS Trade':d.source.includes('psx.com.pk')?'PSX':'Your CSV')+' · Future times are approximate';
+  $('asof').textContent='Last completed '+timeframeLabels[d.timeframe].toLowerCase()+' candle: '+d.last_session+' · Source: '+(d.source==='https://www.scstrade.com/TechnicalAnalysis/TA_RealTimeCharting.aspx'?'SCS Trade':d.source==='https://dps.psx.com.pk/historical'?'PSX':'Your CSV')+' · Future times are approximate';
   $('last').textContent='PKR '+price(last.close);$('next').textContent='PKR '+price(end.close);
   const change=(end.close/last.close-1)*100;$('change').textContent=(change>=0?'+':'')+change.toFixed(2)+'%';
   $('rows').replaceChildren(...d.forecast.map(c=>{const tr=document.createElement('tr');

@@ -70,7 +70,7 @@ def symbols():
         rows, stale = tickers()
         return jsonify(tickers=rows, warning='Using a saved PSX ticker list; the live list is unavailable.' if stale else '')
     except ValueError as exc:
-        return jsonify(error=str(exc)), 503
+        return jsonify(error="Company list unavailable. Retry later."), 503
 
 
 @app.post('/api/forecast')
@@ -141,7 +141,7 @@ def forecast():
                        source=('User-imported intraday CSV' if imported else SCS_SOURCE) if is_intraday else 'https://dps.psx.com.pk/historical',
                        model='NeoQuasar/Kronos-small')
     except ValueError as exc:
-        return jsonify(error=str(exc)), 422
+        return jsonify(error="Check the ticker, interval and candle history, including CSV timestamps."), 422
     except Exception:
         app.logger.exception('Forecast failed')
         return jsonify(error='Forecast could not complete. Check your internet connection and try again. Details are in the app window.'), 503

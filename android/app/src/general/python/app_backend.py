@@ -191,7 +191,10 @@ def psx_df(sym, tf):
 def get_df(ex, sym, tf):
     if ex == "psx":
         return psx_df(sym, tf)
-    fn = os.path.join(CACHE, "%s_%s_%s.csv" % (ex, "".join(c if c.isalnum() else "_" for c in sym), tf))
+    # Keep provider values out of filesystem paths.
+    import hashlib
+    cache_key = hashlib.sha256(json.dumps([ex, sym, tf]).encode()).hexdigest()
+    fn = os.path.join(CACHE, cache_key + ".csv")
     old = pd.read_csv(fn, parse_dates=["timestamps"]) if os.path.exists(fn) else None
     since = None
     if old is not None and len(old):
@@ -351,7 +354,7 @@ def tickers():
         return jsonify(symbols=sorted(s["symbol"] for s in info["symbols"]
                                       if "PERPETUAL" in s["contractType"] and s["status"] == "TRADING"))
     except Exception as e:
-        return jsonify(error=str(e), symbols=[])
+        return jsonify(error="Ticker service unavailable. Retry later.", symbols=[])
 
 
 @app.route("/api/fundamental-context")
@@ -362,7 +365,7 @@ def automatic_fundamental_context():
         response.headers["Cache-Control"] = "no-store"
         return response
     except ValueError as exc:
-        return jsonify(error=str(exc)), 400
+        return jsonify(error="Check the selected market and symbol."), 400
 
 
 @app.route("/api/forecast", methods=["GET", "POST"])
@@ -449,9 +452,9 @@ def forecast():
                        analysis=analysis, exchange=ex, symbol=sym, timeframe=tf,
                        as_of=pd.Timestamp.now(tz="UTC").isoformat(), last_observation=last.isoformat())
     except (ValueError, TypeError, KeyError) as e:
-        return jsonify(error=str(e)), 400
+        return jsonify(error="Check forecast settings and available market history."), 400
     except Exception as e:
-        return jsonify(error=str(e)), 500
+        return jsonify(error="Forecast unavailable. Check the model and market service."), 500
 
 
 

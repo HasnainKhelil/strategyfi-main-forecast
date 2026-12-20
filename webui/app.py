@@ -78,6 +78,9 @@ def load_data_files():
 def load_data_file(file_path):
     """Load data file"""
     try:
+        allowed = {item['path'] for item in load_data_files() if not os.path.islink(item['path'])}
+        if file_path not in allowed:
+            return None, "Choose a file in the data directory."
         if file_path.endswith('.csv'):
             df = pd.read_csv(file_path)
         elif file_path.endswith('.feather'):
@@ -120,7 +123,7 @@ def load_data_file(file_path):
         return df, None
         
     except Exception as e:
-        return None, f"Failed to load file: {str(e)}"
+        return None, f"Failed to load file. Check the local input and configuration."
 
 def save_prediction_results(file_path, prediction_type, prediction_results, actual_data, input_data, prediction_params):
     """Save prediction results to file"""
@@ -399,7 +402,7 @@ def load_data():
         })
         
     except Exception as e:
-        return jsonify({'error': f'Failed to load data: {str(e)}'}), 500
+        return jsonify({'error': f'Failed to load data. Check the local input and configuration.'}), 500
 
 @app.route('/api/predict', methods=['POST'])
 def predict():
@@ -487,7 +490,7 @@ def predict():
                 )
                 
             except Exception as e:
-                return jsonify({'error': f'Kronos model prediction failed: {str(e)}'}), 500
+                return jsonify({'error': f'Kronos model prediction failed. Check the local input and configuration.'}), 500
         else:
             return jsonify({'error': 'Kronos model not loaded, please load model first'}), 400
         
@@ -621,7 +624,7 @@ def predict():
         })
         
     except Exception as e:
-        return jsonify({'error': f'Prediction failed: {str(e)}'}), 500
+        return jsonify({'error': f'Prediction failed. Check the local input and configuration.'}), 500
 
 @app.route('/api/load-model', methods=['POST'])
 def load_model():
@@ -660,7 +663,7 @@ def load_model():
         })
         
     except Exception as e:
-        return jsonify({'error': f'Model loading failed: {str(e)}'}), 500
+        return jsonify({'error': f'Model loading failed. Check the local input and configuration.'}), 500
 
 @app.route('/api/available-models')
 def get_available_models():

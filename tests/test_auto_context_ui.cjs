@@ -22,7 +22,7 @@ const context=vm.createContext({console,URLSearchParams,setTimeout,
   fetch:async url=>url.startsWith('/api/tickers')?{json:async()=>({symbols:[]})}:lookup(url)
 });
 const html=fs.readFileSync(path.join(__dirname,'..','templates','master.html'),'utf8');
-const script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace('__DEF__','{"15m":96}');
+const script=html.split('<script>')[1].split('</script>')[0].replace('__DEF__','{"15m":96}');
 vm.runInContext(script,context);
 const signal={category:'macro',score:-.4,confidence:.6,summary:'Dollar source assessment',source:'https://fred.stlouisfed.org/series/DTWEXBGS',data_as_of:'2026-10-02'};
 const result={context:{signals:[signal]},explanation:'Rules, not probabilities',warnings:[]};

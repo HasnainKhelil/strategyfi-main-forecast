@@ -34,7 +34,7 @@ def gradle():
 
 def sdk():
     page=requests.get('https://developer.android.com/studio',timeout=40).text
-    urls=re.findall(r'https://dl.google.com/android/repository/commandlinetools-win-[^\s"<>]+?\.zip',page)
+    urls=re.findall(r'https://dl\.google\.com/android/repository/commandlinetools-win-[^\s"<>]+?\.zip',page)
     url=urls[0] if urls else 'https://dl.google.com/android/repository/commandlinetools-win-13114758_latest.zip'
     path=download(url,DEST/'sdk.zip')
     target=DEST/'sdk/cmdline-tools/latest'

@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PSX Only · Kronos Forecast</title>
 <link rel="stylesheet" href="/static/style.css"><script src="/static/lightweight-charts.js" defer></script><script src="/static/app.js" defer></script></head>
-<body><p style="text-align:center">Research only. Not financial advice.</p><main>
-<header><div class="brand"><span class="logo">P</span><span>PSX ONLY <small>PAKISTAN STOCK EXCHANGE</small></span></div><a href="https://arxiv.org/abs/2508.02739" target="_blank" rel="noopener">Read the Kronos paper ↗</a></header>
+<body><main>
+<header><div class="brand"><span class="logo">P</span><span>PSX ONLY <small>PAKISTAN STOCK EXCHANGE</small></span></div><a href="https://arxiv.org/abs/2508.02739" target="_blank" rel="noopener">Read the Kronos paper ↗</a></header><p style="text-align:center"><strong>Not financial advice.</strong> Research estimates only.</p>
 <section class="intro"><span class="eyebrow">PSX MARKET RESEARCH</span><h1>Choose your candle.<br>Explore its forecast.</h1><p>Choose a company and timeframe, then generate your forecast.<br class="desktop"> Intraday candles load directly from SCS Trade. No file needed.</p></section>
 <section class="controls" aria-label="Forecast controls"><div class="picker"><label for="search">Find a company</label><input id="search" placeholder="Search DCL, HUBC, Lucky Cement…" autocomplete="off"><label for="ticker">Select a PSX ticker</label><select id="ticker" disabled><option>Loading PSX companies…</option></select></div><div class="settings"><label for="timeframe">Candle timeframe</label><select id="timeframe"><option value="1D">Daily — one candle per session</option><option value="1W">Weekly — experimental</option><option value="1M">Monthly — experimental</option></select><strong id="window">40 → 12</strong><small id="window-note">past candles → future candles</small></div><button id="generate" disabled>Generate forecast <span>↗</span></button></section>
 <div id="status" role="status" aria-live="polite">Loading company list from PSX…</div><button id="retry" hidden>Retry company list</button>

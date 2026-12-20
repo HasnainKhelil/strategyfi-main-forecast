@@ -135,11 +135,13 @@ def validate(df, today):
 
 def history(symbol, months=6):
     today = pd.Timestamp.now(tz='Asia/Karachi').tz_localize(None).normalize()
+    import hashlib
+    ticker_key = hashlib.sha256(symbol.encode('utf8')).hexdigest()
     records = []
     # Longer windows are needed when the user asks for weekly or monthly candles.
     for offset in range(max(6, min(60, int(months)))):
         month = (today.to_period('M') - offset)
-        path = CACHE / f'{symbol}-{month}.json'
+        path = CACHE / f'{ticker_key}-{month}.json'
         if path.exists() and time.time() - path.stat().st_mtime < 3600:
             rows = json.loads(path.read_text(encoding='utf8'))
         else:
